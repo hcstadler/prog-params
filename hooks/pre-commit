@@ -1,0 +1,50 @@
+#!/bin/sh
+# Pre-commit hook: enforce the coding standard on staged C++ sources.
+#
+# Activate in a fresh clone with:
+#     git config core.hooksPath hooks
+#
+# Checks:
+#   1. clang-format (hard fail): every staged C++ file must be clean
+#      according to the repo's .clang-format. Fix with:
+#          clang-format -i <files> && git add <files>
+#      If clang-format is not installed, a warning is printed and the
+#      check is skipped.
+#   2. clang-tidy (opt-in, slow): run with PRECOMMIT_CLANG_TIDY=1 and
+#      clang-tidy installed, e.g.:
+#          PRECOMMIT_CLANG_TIDY=1 git commit ...
+
+set -u
+
+files=$(git diff --cached --name-only --diff-filter=ACM -- '*.h' '*.hpp' '*.c' '*.cpp' '*.cxx' '*.cc')
+[ -z "$files" ] && exit 0
+
+if command -v clang-format >/dev/null 2>&1; then
+    bad=0
+    for f in $files; do
+        if ! clang-format --dry-run --Werror "$f" >/dev/null 2>&1; then
+            echo "pre-commit: not clang-format clean: $f" >&2
+            bad=1
+        fi
+    done
+    if [ "$bad" -ne 0 ]; then
+        echo "pre-commit: run 'clang-format -i' on the files above, re-stage, and retry" >&2
+        exit 1
+    fi
+else
+    echo "pre-commit: warning: clang-format not found, skipping format check" >&2
+fi
+
+if [ "${PRECOMMIT_CLANG_TIDY:-0}" = "1" ]; then
+    if command -v clang-tidy >/dev/null 2>&1; then
+        for f in $files; do
+            echo "pre-commit: clang-tidy $f"
+            clang-tidy "$f" -- -std=c++23 -I. || exit 1
+        done
+    else
+        echo "pre-commit: PRECOMMIT_CLANG_TIDY=1 but clang-tidy not found" >&2
+        exit 1
+    fi
+fi
+
+exit 0

@@ -1,0 +1,20 @@
+BasedOnStyle: LLVM
+Standard: Latest
+IndentWidth: 4
+NamespaceIndentation: All
+FixNamespaceComments: false
+ColumnLimit: 120
+SpaceBeforeParens: Always
+PointerAlignment: Right
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: true
+  AfterControlStatement: false
+  AfterNamespace: false
+  AfterClass: false
+  AfterStruct: false
+  AfterEnum: false
+  AfterUnion: false
+  BeforeCatch: false
+  BeforeElse: false
+  IndentBraces: false

@@ -1,0 +1,33 @@
+# clang-tidy configuration for procparms.
+# Run via: cmake --build <build> --target tidy   (or: make -C <build> tidy)
+#
+# Conservative set: static analysis + bugprone + modernize (C++23) +
+# performance + readability. Findings are errors (WarningsAsErrors), so
+# the 'tidy' target fails on any diagnostic.
+Checks: >
+  bugprone-*,
+  clang-analyzer-*,
+  modernize-*,
+  performance-*,
+  readability-*,
+  -modernize-use-trailing-return-type,
+  -readability-magic-numbers,
+  -readability-identifier-length,
+  -readability-function-cognitive-complexity,
+  -readability-convert-member-functions-to-static,
+  -readability-braces-around-statements,
+  -readability-inconsistent-ifelse-braces,
+  -bugprone-throwing-static-initialization,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-std-namespace-modification
+HeaderFilterRegex: 'args\.h'
+WarningsAsErrors: '*'
+# Notes on the disabled checks:
+#   readability-braces-around-statements / -inconsistent-ifelse-braces:
+#     single-statement ifs without braces are the project style
+#   bugprone-throwing-static-initialization: options self-register at
+#     static init by design (invalid names throw std::invalid_argument)
+#   bugprone-easily-swappable-parameters: (int argc, char *argv[]) is the
+#     idiomatic C/C++ entry point signature
+#   bugprone-std-namespace-modification: specializing std::formatter for
+#     our own type is a legal standard customization point
